@@ -148,28 +148,251 @@
     </div>
   </div>
   <script>
-    let size=4,solution=[],puzzle=[],userInput=[],selectedCell=null,isComplete=false;
-    const savedTheme=localStorage.getItem('sudoku-theme')||'light';
-    if(savedTheme==='dark')document.documentElement.setAttribute('data-theme','dark');
+    let size = 4;
+    let solution = [];
+    let puzzle = [];
+    let userInput = [];
+    let selectedCell = null;
+    let isComplete = false;
+    
+    const savedTheme = localStorage.getItem('sudoku-theme') || 'light';
+    if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     updateThemeBtn();
-    function toggleTheme(){const d=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',d?'light':'dark');localStorage.setItem('sudoku-theme',d?'light':'dark');updateThemeBtn()}
-    function updateThemeBtn(){document.getElementById('themeBtn').textContent=document.documentElement.getAttribute('data-theme')==='dark'?'☀️':'🌙'}
-    function generatePuzzle(n){const base=n===4?2:3,side=n;function pattern(r,c){return(base*(r%base)+Math.floor(r/base)+c)%side}function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}const rows=[],cols=[];for(let g=0;g<base;g++)for(let r=0;r<base;r++)rows.push(g*base+r);shuffle(rows);for(let g=0;g<base;g++)for(let c=0;c<base;c++)cols.push(g*base+c);shuffle(cols);const nums=shuffle([...Array(side).keys()].map(x=>x+1)),board=[];for(let r of rows){const row=[];for(let c of cols)row.push(nums[pattern(r,c)]);board.push(row)}return board}
-    function createPuzzle(n){solution=generatePuzzle(n);puzzle=solution.map(r=>[...r]);const remove=n===4?6:35,pos=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)pos.push([i,j]);for(let i=pos.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pos[i],pos[j]]=[pos[j],pos[i]]}for(let i=0;i<remove;i++){const[r,c]=pos[i];puzzle[r][c]=0}userInput=puzzle.map(r=>[...r])}
-    function renderGrid(){const g=document.getElementById('grid');g.className='grid size-'+size;g.innerHTML='';for(let i=0;i<size;i++)for(let j=0;j<size;j++){const c=document.createElement('div');c.className='cell';if(puzzle[i][j]!==0){c.textContent=puzzle[i][j];c.classList.add('given')}else if(userInput[i][j]!==0)c.textContent=userInput[i][j];c.addEventListener('click',()=>selectCell(i,j));g.appendChild(c)}}
-    function renderNumButtons(){const c=document.getElementById('numButtons');c.innerHTML='';c.className='num-buttons'+(size===9?' size-9':'');for(let i=1;i<=size;i++){const b=document.createElement('button');b.className='num-btn';b.textContent=i;b.addEventListener('click',()=>inputNumber(i));c.appendChild(b)}const cl=document.createElement('button');cl.className='num-btn erase';cl.textContent='けす';cl.addEventListener('click',()=>inputNumber(0));c.appendChild(cl)}
-    function selectCell(r,c){if(puzzle[r][c]!==0||isComplete)return;document.querySelectorAll('.cell').forEach(x=>x.classList.remove('selected'));const cells=document.querySelectorAll('.cell');cells[r*size+c].classList.add('selected');selectedCell={row:r,col:c}}
-    function inputNumber(n){if(!selectedCell||isComplete)return;const{row,col}=selectedCell;userInput[row][col]=n;const cells=document.querySelectorAll('.cell'),idx=row*size+col;cells[idx].textContent=n||'';cells[idx].classList.remove('error','hint');checkComplete()}
-    function giveHint(){if(!selectedCell||isComplete)return;const{row,col}=selectedCell,ans=solution[row][col];userInput[row][col]=ans;const cells=document.querySelectorAll('.cell'),idx=row*size+col;cells[idx].textContent=ans;cells[idx].classList.add('hint');cells[idx].classList.remove('error');checkComplete()}
-    function showClearDialog(){if(isComplete)return;document.getElementById('dialogOverlay').classList.add('show')}
-    function hideDialog(){document.getElementById('dialogOverlay').classList.remove('show')}
-    function confirmClear(){hideDialog();userInput=puzzle.map(r=>[...r]);selectedCell=null;document.getElementById('message').textContent='';renderGrid()}
-    function checkComplete(){for(let i=0;i<size;i++)for(let j=0;j<size;j++)if(userInput[i][j]===0)return;let ok=true;for(let i=0;i<size;i++)for(let j=0;j<size;j++)if(userInput[i][j]!==solution[i][j]){ok=false;const cells=document.querySelectorAll('.cell');if(puzzle[i][j]===0)cells[i*size+j].classList.add('error')}if(ok){isComplete=true;document.getElementById('message').textContent='🎉 せいかい！すごい！';showConfetti()}}
-    function showConfetti(){const colors=['#5e89e6','#c0a2fa','#edaefc','#ffe66d','#4ecdc4','#ff6b6b'];for(let i=0;i<50;i++)setTimeout(()=>{const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=colors[Math.floor(Math.random()*colors.length)];c.style.animationDuration=(2+Math.random()*2)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4000)},i*30)}
-    function startGame(n){size=n;isComplete=false;selectedCell=null;document.getElementById('message').textContent='';document.getElementById('modeSelect').style.display='none';document.getElementById('gameArea').classList.add('active');document.getElementById('hintBtn').style.display='flex';document.getElementById('clearBtn').style.display='flex';createPuzzle(n);renderGrid();renderNumButtons()}
-    function resetPuzzle(){isComplete=false;selectedCell=null;document.getElementById('message').textContent='';userInput=puzzle.map(r=>[...r]);renderGrid()}
-    function nextPuzzle(){isComplete=false;selectedCell=null;document.getElementById('message').textContent='';createPuzzle(size);renderGrid()}
-    function backToMenu(){document.getElementById('gameArea').classList.remove('active');document.getElementById('modeSelect').style.display='flex';document.getElementById('hintBtn').style.display='none';document.getElementById('clearBtn').style.display='none';document.getElementById('message').textContent=''}
+    
+    function toggleTheme() {
+      const d = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', d ? 'light' : 'dark');
+      localStorage.setItem('sudoku-theme', d ? 'light' : 'dark');
+      updateThemeBtn();
+    }
+    
+    function updateThemeBtn() {
+      document.getElementById('themeBtn').textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+    }
+    
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+    
+    function generatePuzzle(n) {
+      const base = n === 4 ? 2 : 3;
+      const side = base * base;
+      
+      function pattern(r, c) {
+        return (base * (r % base) + Math.floor(r / base) + c) % side;
+      }
+      
+      const rBase = [...Array(base).keys()];
+      const rows = [];
+      for (const g of shuffle([...rBase])) {
+        for (const r of shuffle([...Array(base).keys()])) {
+          rows.push(g * base + r);
+        }
+      }
+      
+      const cols = [];
+      for (const g of shuffle([...rBase])) {
+        for (const c of shuffle([...Array(base).keys()])) {
+          cols.push(g * base + c);
+        }
+      }
+      
+      const nums = shuffle([...Array(side).keys()].map(x => x + 1));
+      const board = [];
+      for (const r of rows) {
+        const row = [];
+        for (const c of cols) {
+          row.push(nums[pattern(r, c)]);
+        }
+        board.push(row);
+      }
+      return board;
+    }
+    
+    function createPuzzle(n) {
+      solution = generatePuzzle(n);
+      puzzle = solution.map(r => [...r]);
+      const remove = n === 4 ? 6 : 30;
+      const pos = [];
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          pos.push([i, j]);
+        }
+      }
+      shuffle(pos);
+      for (let i = 0; i < remove; i++) {
+        const [r, c] = pos[i];
+        puzzle[r][c] = 0;
+      }
+      userInput = puzzle.map(r => [...r]);
+    }
+    
+    function renderGrid() {
+      const g = document.getElementById('grid');
+      g.className = 'grid size-' + size;
+      g.innerHTML = '';
+      for (let i = 0; i < size; i++) {
+        for (let j = 0; j < size; j++) {
+          const c = document.createElement('div');
+          c.className = 'cell';
+          if (puzzle[i][j] !== 0) {
+            c.textContent = puzzle[i][j];
+            c.classList.add('given');
+          } else if (userInput[i][j] !== 0) {
+            c.textContent = userInput[i][j];
+          }
+          c.addEventListener('click', () => selectCell(i, j));
+          g.appendChild(c);
+        }
+      }
+    }
+    
+    function renderNumButtons() {
+      const c = document.getElementById('numButtons');
+      c.innerHTML = '';
+      c.className = 'num-buttons' + (size === 9 ? ' size-9' : '');
+      for (let i = 1; i <= size; i++) {
+        const b = document.createElement('button');
+        b.className = 'num-btn';
+        b.textContent = i;
+        b.addEventListener('click', () => inputNumber(i));
+        c.appendChild(b);
+      }
+      const cl = document.createElement('button');
+      cl.className = 'num-btn erase';
+      cl.textContent = 'けす';
+      cl.addEventListener('click', () => inputNumber(0));
+      c.appendChild(cl);
+    }
+    
+    function selectCell(r, c) {
+      if (puzzle[r][c] !== 0 || isComplete) return;
+      document.querySelectorAll('.cell').forEach(x => x.classList.remove('selected'));
+      const cells = document.querySelectorAll('.cell');
+      cells[r * size + c].classList.add('selected');
+      selectedCell = { row: r, col: c };
+    }
+    
+    function inputNumber(n) {
+      if (!selectedCell || isComplete) return;
+      const { row, col } = selectedCell;
+      userInput[row][col] = n;
+      const cells = document.querySelectorAll('.cell');
+      const idx = row * size + col;
+      cells[idx].textContent = n || '';
+      cells[idx].classList.remove('error', 'hint');
+      checkComplete();
+    }
+    
+    function giveHint() {
+      if (!selectedCell || isComplete) return;
+      const { row, col } = selectedCell;
+      const ans = solution[row][col];
+      userInput[row][col] = ans;
+      const cells = document.querySelectorAll('.cell');
+      const idx = row * size + col;
+      cells[idx].textContent = ans;
+      cells[idx].classList.add('hint');
+      cells[idx].classList.remove('error');
+      checkComplete();
+    }
+    
+    function showClearDialog() {
+      if (isComplete) return;
+      document.getElementById('dialogOverlay').classList.add('show');
+    }
+    
+    function hideDialog() {
+      document.getElementById('dialogOverlay').classList.remove('show');
+    }
+    
+    function confirmClear() {
+      hideDialog();
+      userInput = puzzle.map(r => [...r]);
+      selectedCell = null;
+      document.getElementById('message').textContent = '';
+      renderGrid();
+    }
+    
+    function checkComplete() {
+      for (let i = 0; i < size; i++) {
+        for (let j = 0; j < size; j++) {
+          if (userInput[i][j] === 0) return;
+        }
+      }
+      let ok = true;
+      for (let i = 0; i < size; i++) {
+        for (let j = 0; j < size; j++) {
+          if (userInput[i][j] !== solution[i][j]) {
+            ok = false;
+            const cells = document.querySelectorAll('.cell');
+            if (puzzle[i][j] === 0) cells[i * size + j].classList.add('error');
+          }
+        }
+      }
+      if (ok) {
+        isComplete = true;
+        document.getElementById('message').textContent = '🎉 せいかい！すごい！';
+        showConfetti();
+      }
+    }
+    
+    function showConfetti() {
+      const colors = ['#5e89e6', '#c0a2fa', '#edaefc', '#ffe66d', '#4ecdc4', '#ff6b6b'];
+      for (let i = 0; i < 50; i++) {
+        setTimeout(() => {
+          const c = document.createElement('div');
+          c.className = 'confetti';
+          c.style.left = Math.random() * 100 + 'vw';
+          c.style.background = colors[Math.floor(Math.random() * colors.length)];
+          c.style.animationDuration = (2 + Math.random() * 2) + 's';
+          document.body.appendChild(c);
+          setTimeout(() => c.remove(), 4000);
+        }, i * 30);
+      }
+    }
+    
+    function startGame(n) {
+      size = n;
+      isComplete = false;
+      selectedCell = null;
+      document.getElementById('message').textContent = '';
+      document.getElementById('modeSelect').style.display = 'none';
+      document.getElementById('gameArea').classList.add('active');
+      document.getElementById('hintBtn').style.display = 'flex';
+      document.getElementById('clearBtn').style.display = 'flex';
+      createPuzzle(n);
+      renderGrid();
+      renderNumButtons();
+    }
+    
+    function resetPuzzle() {
+      isComplete = false;
+      selectedCell = null;
+      document.getElementById('message').textContent = '';
+      userInput = puzzle.map(r => [...r]);
+      renderGrid();
+    }
+    
+    function nextPuzzle() {
+      isComplete = false;
+      selectedCell = null;
+      document.getElementById('message').textContent = '';
+      createPuzzle(size);
+      renderGrid();
+    }
+    
+    function backToMenu() {
+      document.getElementById('gameArea').classList.remove('active');
+      document.getElementById('modeSelect').style.display = 'flex';
+      document.getElementById('hintBtn').style.display = 'none';
+      document.getElementById('clearBtn').style.display = 'none';
+      document.getElementById('message').textContent = '';
+    }
   </script>
 </body>
 </html>
