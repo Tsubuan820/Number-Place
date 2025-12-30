@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Number-Place</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>キッズナンプレ</title>
+  <style>
+    :root {
+      --bg-primary: #ffffff; --bg-secondary: #f5f5f5; --bg-cell: #ffffff;
+      --text-primary: #333333; --border-color: #e0e0e0;
+      --accent-start: #5e89e6; --accent-mid: #c0a2fa; --accent-end: #edaefc;
+      --shadow: 0 2px 8px rgba(0,0,0,0.1); --cell-given: #f0f0f0;
+    }
+    [data-theme="dark"] {
+      --bg-primary: #1e1e1e; --bg-secondary: #2d2d2d; --bg-cell: #3a3a3a;
+      --text-primary: #e0e0e0; --border-color: #404040;
+      --shadow: 0 2px 8px rgba(0,0,0,0.3); --cell-given: #4a4a4a;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px; transition: background 0.3s, color 0.3s; }
+    .container { text-align: center; width: 100%; max-width: 420px; position: relative; }
+    .top-bar { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 16px; }
+    .top-btn {
+      width: 44px; height: 44px; font-size: 1.2rem;
+      border: none; border-radius: 12px; cursor: pointer;
+      background: var(--bg-secondary); color: var(--text-primary);
+      display: flex; justify-content: center; align-items: center;
+      transition: all 0.2s; box-shadow: var(--shadow);
+    }
+    .top-btn:hover { transform: scale(1.05); }
+    .top-btn:active { transform: scale(0.95); }
+    .top-btn.hint { background: linear-gradient(135deg, #ffe66d, #ffb347); }
+    .top-btn.clear { background: linear-gradient(135deg, #ff6b6b, #ee5a5a); }
+    .mode-select { display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 40px 0; }
+    .mode-btn {
+      width: 200px; padding: 18px 30px; font-size: 1.2rem; font-weight: 600;
+      border: none; border-radius: 12px; cursor: pointer; transition: all 0.2s;
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-mid), var(--accent-end));
+      color: white; box-shadow: var(--shadow);
+    }
+    .mode-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(94,137,230,0.3); }
+    .mode-btn:active { transform: scale(0.98); }
+    .game-area { display: none; }
+    .game-area.active { display: block; }
+    .grid-wrapper { display: flex; justify-content: center; margin-bottom: 14px; }
+    .grid { display: inline-grid; border: 3px solid var(--border-color); background: var(--border-color); gap: 1px; border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); }
+    .grid.size-4 { grid-template-columns: repeat(4, 1fr); }
+    .grid.size-9 { grid-template-columns: repeat(9, 1fr); }
+    .cell {
+      width: 48px; height: 48px; background: var(--bg-cell); display: flex;
+      justify-content: center; align-items: center; font-size: 1.5rem;
+      font-weight: 600; cursor: pointer; transition: all 0.15s;
+      color: var(--text-primary); user-select: none;
+    }
+    .grid.size-9 .cell { width: 36px; height: 36px; font-size: 1.1rem; }
+    .cell.given { background: var(--cell-given); cursor: default; }
+    .cell.selected { background: linear-gradient(135deg, rgba(94,137,230,0.2), rgba(192,162,250,0.2)); }
+    .cell.hint { color: var(--accent-start); }
+    .cell.error { background: rgba(229,57,53,0.2); }
+    .grid.size-4 .cell:nth-child(2n) { border-right: 2px solid var(--border-color); }
+    .grid.size-4 .cell:nth-child(4n) { border-right: none; }
+    .grid.size-4 .cell:nth-child(n+5):nth-child(-n+8) { border-bottom: 2px solid var(--border-color); }
+    .grid.size-9 .cell:nth-child(3n) { border-right: 2px solid var(--border-color); }
+    .grid.size-9 .cell:nth-child(9n) { border-right: none; }
+    .grid.size-9 .cell:nth-child(n+19):nth-child(-n+27),
+    .grid.size-9 .cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid var(--border-color); }
+    .num-buttons { display: flex; justify-content: center; gap: 6px; flex-wrap: nowrap; margin-bottom: 14px; }
+    .num-btn {
+      width: 42px; height: 42px; font-size: 1.2rem; font-weight: 600;
+      border: none; border-radius: 10px; cursor: pointer; transition: all 0.15s;
+      background: var(--bg-secondary); color: var(--text-primary); box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+    .num-buttons.size-9 .num-btn { width: 32px; height: 38px; font-size: 1rem; }
+    .num-buttons.size-9 .num-btn.erase { width: 42px; font-size: 0.7rem; }
+    .num-btn:hover { background: linear-gradient(135deg, var(--accent-start), var(--accent-mid)); color: white; transform: translateY(-1px); }
+    .num-btn:active { transform: scale(0.95); }
+    .num-btn.erase { width: 56px; font-size: 0.85rem; }
+    .controls { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .ctrl-btn {
+      padding: 12px 20px; font-size: 0.9rem; font-weight: 600;
+      border: none; border-radius: 10px; cursor: pointer; transition: all 0.15s;
+      background: var(--bg-secondary); color: var(--text-primary); box-shadow: var(--shadow);
+    }
+    .ctrl-btn:hover { background: linear-gradient(135deg, var(--accent-start), var(--accent-mid)); color: white; transform: translateY(-1px); }
+    .ctrl-btn:active { transform: scale(0.97); }
+    .confetti { position: fixed; width: 10px; height: 10px; top: -10px; animation: fall 3s linear forwards; border-radius: 2px; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+    .message { font-size: 1.3rem; font-weight: 600; margin-top: 16px; min-height: 30px; background: linear-gradient(135deg, var(--accent-start), var(--accent-mid), var(--accent-end)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .dialog-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 100; }
+    .dialog-overlay.show { display: flex; }
+    .dialog {
+      background: var(--bg-primary); border-radius: 16px; padding: 24px; text-align: center;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.2); max-width: 280px; width: 90%;
+    }
+    .dialog-text { font-size: 1.1rem; font-weight: 500; margin-bottom: 20px; color: var(--text-primary); }
+    .dialog-buttons { display: flex; gap: 12px; justify-content: center; }
+    .dialog-btn {
+      padding: 12px 28px; font-size: 0.95rem; font-weight: 600;
+      border: none; border-radius: 10px; cursor: pointer; transition: all 0.15s;
+    }
+    .dialog-btn.cancel { background: var(--bg-secondary); color: var(--text-primary); }
+    .dialog-btn.confirm { background: linear-gradient(135deg, var(--accent-start), var(--accent-mid)); color: white; }
+    .dialog-btn:hover { transform: scale(1.02); }
+    .dialog-btn:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <button class="top-btn clear" onclick="showClearDialog()" title="クリア" id="clearBtn" style="display:none;">🗑️</button>
+      <button class="top-btn hint" onclick="giveHint()" title="ヒント" id="hintBtn" style="display:none;">💡</button>
+      <button class="top-btn" onclick="toggleTheme()" title="テーマ切替" id="themeBtn">🌙</button>
+    </div>
+    <div class="mode-select" id="modeSelect">
+      <button class="mode-btn" onclick="startGame(4)">4×4</button>
+      <button class="mode-btn" onclick="startGame(9)">9×9</button>
+    </div>
+    <div class="game-area" id="gameArea">
+      <div class="grid-wrapper"><div class="grid" id="grid"></div></div>
+      <div class="num-buttons" id="numButtons"></div>
+      <div class="controls">
+        <button class="ctrl-btn" onclick="backToMenu()">もどる</button>
+        <button class="ctrl-btn" onclick="resetPuzzle()">もういちど</button>
+        <button class="ctrl-btn" onclick="nextPuzzle()">つぎ</button>
+      </div>
+      <div class="message" id="message"></div>
+    </div>
+  </div>
+  <div class="dialog-overlay" id="dialogOverlay">
+    <div class="dialog">
+      <div class="dialog-text">ぜんぶけしますか？</div>
+      <div class="dialog-buttons">
+        <button class="dialog-btn cancel" onclick="hideDialog()">いいえ</button>
+        <button class="dialog-btn confirm" onclick="confirmClear()">はい</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    let size=4,solution=[],puzzle=[],userInput=[],selectedCell=null,isComplete=false;
+    const savedTheme=localStorage.getItem('sudoku-theme')||'light';
+    if(savedTheme==='dark')document.documentElement.setAttribute('data-theme','dark');
+    updateThemeBtn();
+    function toggleTheme(){const d=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',d?'light':'dark');localStorage.setItem('sudoku-theme',d?'light':'dark');updateThemeBtn()}
+    function updateThemeBtn(){document.getElementById('themeBtn').textContent=document.documentElement.getAttribute('data-theme')==='dark'?'☀️':'🌙'}
+    function generatePuzzle(n){const base=n===4?2:3,side=n;function pattern(r,c){return(base*(r%base)+Math.floor(r/base)+c)%side}function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}const rows=[],cols=[];for(let g=0;g<base;g++)for(let r=0;r<base;r++)rows.push(g*base+r);shuffle(rows);for(let g=0;g<base;g++)for(let c=0;c<base;c++)cols.push(g*base+c);shuffle(cols);const nums=shuffle([...Array(side).keys()].map(x=>x+1)),board=[];for(let r of rows){const row=[];for(let c of cols)row.push(nums[pattern(r,c)]);board.push(row)}return board}
+    function createPuzzle(n){solution=generatePuzzle(n);puzzle=solution.map(r=>[...r]);const remove=n===4?6:35,pos=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)pos.push([i,j]);for(let i=pos.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pos[i],pos[j]]=[pos[j],pos[i]]}for(let i=0;i<remove;i++){const[r,c]=pos[i];puzzle[r][c]=0}userInput=puzzle.map(r=>[...r])}
+    function renderGrid(){const g=document.getElementById('grid');g.className='grid size-'+size;g.innerHTML='';for(let i=0;i<size;i++)for(let j=0;j<size;j++){const c=document.createElement('div');c.className='cell';if(puzzle[i][j]!==0){c.textContent=puzzle[i][j];c.classList.add('given')}else if(userInput[i][j]!==0)c.textContent=userInput[i][j];c.addEventListener('click',()=>selectCell(i,j));g.appendChild(c)}}
+    function renderNumButtons(){const c=document.getElementById('numButtons');c.innerHTML='';c.className='num-buttons'+(size===9?' size-9':'');for(let i=1;i<=size;i++){const b=document.createElement('button');b.className='num-btn';b.textContent=i;b.addEventListener('click',()=>inputNumber(i));c.appendChild(b)}const cl=document.createElement('button');cl.className='num-btn erase';cl.textContent='けす';cl.addEventListener('click',()=>inputNumber(0));c.appendChild(cl)}
+    function selectCell(r,c){if(puzzle[r][c]!==0||isComplete)return;document.querySelectorAll('.cell').forEach(x=>x.classList.remove('selected'));const cells=document.querySelectorAll('.cell');cells[r*size+c].classList.add('selected');selectedCell={row:r,col:c}}
+    function inputNumber(n){if(!selectedCell||isComplete)return;const{row,col}=selectedCell;userInput[row][col]=n;const cells=document.querySelectorAll('.cell'),idx=row*size+col;cells[idx].textContent=n||'';cells[idx].classList.remove('error','hint');checkComplete()}
+    function giveHint(){if(!selectedCell||isComplete)return;const{row,col}=selectedCell,ans=solution[row][col];userInput[row][col]=ans;const cells=document.querySelectorAll('.cell'),idx=row*size+col;cells[idx].textContent=ans;cells[idx].classList.add('hint');cells[idx].classList.remove('error');checkComplete()}
+    function showClearDialog(){if(isComplete)return;document.getElementById('dialogOverlay').classList.add('show')}
+    function hideDialog(){document.getElementById('dialogOverlay').classList.remove('show')}
+    function confirmClear(){hideDialog();userInput=puzzle.map(r=>[...r]);selectedCell=null;document.getElementById('message').textContent='';renderGrid()}
+    function checkComplete(){for(let i=0;i<size;i++)for(let j=0;j<size;j++)if(userInput[i][j]===0)return;let ok=true;for(let i=0;i<size;i++)for(let j=0;j<size;j++)if(userInput[i][j]!==solution[i][j]){ok=false;const cells=document.querySelectorAll('.cell');if(puzzle[i][j]===0)cells[i*size+j].classList.add('error')}if(ok){isComplete=true;document.getElementById('message').textContent='🎉 せいかい！すごい！';showConfetti()}}
+    function showConfetti(){const colors=['#5e89e6','#c0a2fa','#edaefc','#ffe66d','#4ecdc4','#ff6b6b'];for(let i=0;i<50;i++)setTimeout(()=>{const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=colors[Math.floor(Math.random()*colors.length)];c.style.animationDuration=(2+Math.random()*2)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4000)},i*30)}
+    function startGame(n){size=n;isComplete=false;selectedCell=null;document.getElementById('message').textContent='';document.getElementById('modeSelect').style.display='none';document.getElementById('gameArea').classList.add('active');document.getElementById('hintBtn').style.display='flex';document.getElementById('clearBtn').style.display='flex';createPuzzle(n);renderGrid();renderNumButtons()}
+    function resetPuzzle(){isComplete=false;selectedCell=null;document.getElementById('message').textContent='';userInput=puzzle.map(r=>[...r]);renderGrid()}
+    function nextPuzzle(){isComplete=false;selectedCell=null;document.getElementById('message').textContent='';createPuzzle(size);renderGrid()}
+    function backToMenu(){document.getElementById('gameArea').classList.remove('active');document.getElementById('modeSelect').style.display='flex';document.getElementById('hintBtn').style.display='none';document.getElementById('clearBtn').style.display='none';document.getElementById('message').textContent=''}
+  </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
